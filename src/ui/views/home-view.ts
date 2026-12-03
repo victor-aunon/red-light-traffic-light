@@ -4,6 +4,7 @@ import { consume } from "@lit/context";
 import { gameEngineContext } from "../context/game-context";
 import { navigateTo } from "../router";
 import { typographyStyles } from "../styles/typography.styles";
+import "../components/button.component";
 import type { GameEngine } from "../../application/game-engine";
 
 @customElement("app-home-view")
@@ -45,16 +46,24 @@ export class HomeView extends LitElement {
     return html`
       <section class="home-content">
         <h1>Welcome to Red Light 🔴, Green Light 🟢!</h1>
-        <form class="form" @submit=${this._handleSubmit}>
+        <form class="form" @submit=${(e: Event) => this._handleSubmit(e)}>
           <label for="username">Create a new player</label>
           <input
             type="text"
             id="username"
             .value=${this.userName}
-            @input=${this._onInputChange}
+            @input=${(e: Event) => this._onInputChange(e)}
             placeholder="Enter a username"
           />
-          <button type="submit">Start Game</button>
+          <app-button type="submit">Start Game</app-button>
+          <app-button
+            type="button"
+            class="btn-ranking"
+            @click=${() => navigateTo("/ranking")}
+            variant="secondary"
+          >
+            🏆 View Ranking
+          </app-button>
           ${this.errorMessage ? html`<div class="error">${this.errorMessage}</div>` : nothing}
         </form>
       </section>
@@ -111,24 +120,8 @@ export class HomeView extends LitElement {
         width: 100%;
       }
 
-      button {
-        color: var(--bg);
-        border: none;
-        padding: 0.25rem 1.5rem;
-        border-radius: 0.25rem;
-        background-color: var(--text);
-        transition:
-          background-color,
-          scale 0.2s ease;
+      .btn-ranking {
         margin-top: 1rem;
-
-        &:hover {
-          background-color: var(--text-h);
-        }
-
-        &:active {
-          scale: 0.9;
-        }
       }
 
       .error {
