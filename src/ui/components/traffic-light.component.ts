@@ -332,21 +332,6 @@ export class TrafficLightComponent extends LitElement {
 
         <!-- Reflejo curvilineo del cristal -->
         <path d="M 47 37 A 15 15 0 0 1 73 37 A 17 14 0 0 0 47 37 Z" fill="#ffffff" opacity="0.28" />
-
-        <!-- Visera superior -->
-        <path
-          d="M 38 48 C 38 30 82 30 82 48 C 77 34 43 34 38 48 Z"
-          fill="url(#visor-gradient)"
-          stroke="#0c0d10"
-          stroke-width="1.2"
-        />
-        <path
-          d="M 40 46 C 44 35 76 35 80 46"
-          fill="none"
-          stroke="#4a4d58"
-          stroke-width="0.75"
-          opacity="0.5"
-        />
       </g>
 
       <!-- 2. LUZ VERDE (INFERIOR) -->
@@ -393,21 +378,6 @@ export class TrafficLightComponent extends LitElement {
 
         <!-- Reflejo curvilineo del cristal -->
         <path d="M 47 93 A 15 15 0 0 1 73 93 A 17 14 0 0 0 47 93 Z" fill="#ffffff" opacity="0.28" />
-
-        <!-- Visera superior -->
-        <path
-          d="M 38 104 C 38 86 82 86 82 104 C 77 90 43 90 38 104 Z"
-          fill="url(#visor-gradient)"
-          stroke="#0c0d10"
-          stroke-width="1.2"
-        />
-        <path
-          d="M 40 102 C 44 91 76 91 80 102"
-          fill="none"
-          stroke="#4a4d58"
-          stroke-width="0.75"
-          opacity="0.5"
-        />
       </g>
     </svg>`;
   }
