@@ -1,0 +1,234 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
+import { GameEngine } from "./game-engine";
+import { Player } from "../domain/entities/player.entity";
+import type { PlayerRepository } from "../domain/ports/player-repository.port";
+import type { RandomGeneratorPort } from "./ports/random-generator.port";
+import type { GameConfigPort } from "./ports/game-config.port";
+import { FakeTimerService } from "../../test/fakes/fake-timer.service";
+
+describe("GameEngine", () => {
+  let gameEngine: GameEngine;
+  let playerRepositoryMock: PlayerRepository;
+  let randomGeneratorMock: RandomGeneratorPort;
+  let fakeTimer: FakeTimerService;
+  let configMock: GameConfigPort;
+
+  beforeEach(() => {
+    playerRepositoryMock = {
+      findByUsername: vi.fn(),
+      save: vi.fn(),
+      getAll: vi.fn(),
+      setActiveUser: vi.fn(),
+      resetActiveUser: vi.fn(),
+      getActiveUser: vi.fn(),
+    };
+
+    randomGeneratorMock = {
+      generateRandomNumber: vi.fn().mockReturnValue(0),
+    };
+
+    fakeTimer = new FakeTimerService();
+
+    configMock = {
+      redLightDurationMs: 3000,
+      initialGreenLightDurationMs: 10000,
+      minGreenLightDurationMs: 2000,
+      scorePenaltyPerPointMs: 100,
+    };
+
+    gameEngine = new GameEngine(playerRepositoryMock, randomGeneratorMock, fakeTimer, configMock);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe("startGame", () => {
+    it("should start the game and create a new player if they don't exist", async () => {
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(null);
+
+      await gameEngine.startGame("NewPlayer");
+
+      expect(playerRepositoryMock.findByUsername).toHaveBeenCalledWith("NewPlayer");
+      expect(playerRepositoryMock.save).toHaveBeenCalled();
+      expect(playerRepositoryMock.setActiveUser).toHaveBeenCalledWith("NewPlayer");
+
+      const snapshot = gameEngine.getSnapshot();
+      expect(snapshot.status).toBe("IN_PROGRESS");
+      expect(snapshot.player?.username).toBe("NewPlayer");
+      expect(snapshot.lightColor).toBe("RED");
+
+      // Should have started the red light timer
+      expect(fakeTimer.pendingTimersCount).toBe(1);
+    });
+
+    it("should start the game with an existing player", async () => {
+      const existingPlayer = new Player("ExistingPlayer", 10, 20);
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(existingPlayer);
+
+      await gameEngine.startGame("ExistingPlayer");
+
+      expect(playerRepositoryMock.findByUsername).toHaveBeenCalledWith("ExistingPlayer");
+      expect(playerRepositoryMock.setActiveUser).toHaveBeenCalledWith("ExistingPlayer");
+
+      const snapshot = gameEngine.getSnapshot();
+      expect(snapshot.status).toBe("IN_PROGRESS");
+      expect(snapshot.player?.username).toBe("ExistingPlayer");
+      expect(snapshot.player?.score).toBe(10);
+      expect(snapshot.lightColor).toBe("RED");
+    });
+
+    it("should throw an error if the game is already in progress", async () => {
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(new Player("Player"));
+      await gameEngine.startGame("Player");
+
+      await expect(gameEngine.startGame("AnotherPlayer")).rejects.toThrow(
+        "Game is already in progress",
+      );
+    });
+  });
+
+  describe("restoreSession", () => {
+    it("should return true if game is already in progress", async () => {
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(new Player("Player"));
+      await gameEngine.startGame("Player");
+
+      const result = await gameEngine.restoreSession();
+
+      expect(result).toBe(true);
+      expect(playerRepositoryMock.getActiveUser).not.toHaveBeenCalled();
+    });
+
+    it("should return false if there is no active user", async () => {
+      vi.mocked(playerRepositoryMock.getActiveUser).mockResolvedValue(null);
+
+      const result = await gameEngine.restoreSession();
+
+      expect(result).toBe(false);
+      expect(playerRepositoryMock.findByUsername).not.toHaveBeenCalled();
+    });
+
+    it("should return false and reset active user if the active user is not found in repository", async () => {
+      vi.mocked(playerRepositoryMock.getActiveUser).mockResolvedValue("GhostPlayer");
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(null);
+
+      const result = await gameEngine.restoreSession();
+
+      expect(result).toBe(false);
+      expect(playerRepositoryMock.findByUsername).toHaveBeenCalledWith("GhostPlayer");
+      expect(playerRepositoryMock.resetActiveUser).toHaveBeenCalled();
+    });
+
+    it("should restore the session, set player and start the red light", async () => {
+      const existingPlayer = new Player("ReturningPlayer", 15, 25);
+      vi.mocked(playerRepositoryMock.getActiveUser).mockResolvedValue("ReturningPlayer");
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(existingPlayer);
+
+      const result = await gameEngine.restoreSession();
+
+      expect(result).toBe(true);
+      const snapshot = gameEngine.getSnapshot();
+      expect(snapshot.status).toBe("IN_PROGRESS");
+      expect(snapshot.player?.username).toBe("ReturningPlayer");
+      expect(snapshot.lightColor).toBe("RED");
+      expect(fakeTimer.pendingTimersCount).toBe(1);
+    });
+  });
+
+  describe("advanceStep", () => {
+    it("should throw an error if the game is not in progress", () => {
+      expect(() => gameEngine.advanceStep("LEFT")).toThrow("Game is not in progress");
+    });
+
+    it("should process a step and reset score if light is RED", async () => {
+      const player = new Player("Player", 5, 5);
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(player);
+      await gameEngine.startGame("Player");
+      // The light starts as RED
+
+      gameEngine.advanceStep("LEFT");
+
+      const snapshot = gameEngine.getSnapshot();
+      expect(snapshot.player?.score).toBe(0); // RED light resets score
+      expect(snapshot.lastStep).toBeNull();
+      expect(playerRepositoryMock.save).toHaveBeenCalledWith(snapshot.player);
+    });
+
+    it("should increase score when light is GREEN and steps are alternating", async () => {
+      const player = new Player("Player", 5, 5);
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(player);
+      await gameEngine.startGame("Player");
+
+      // We manually trigger the timer callback to turn the light green for testing
+      fakeTimer.triggerNextTimer(); // enterGreenLight()
+
+      let snapshot = gameEngine.getSnapshot();
+      expect(snapshot.lightColor).toBe("GREEN");
+
+      gameEngine.advanceStep("LEFT");
+      snapshot = gameEngine.getSnapshot();
+      expect(snapshot.player?.score).toBe(6);
+      expect(snapshot.lastStep).toBe("LEFT");
+
+      gameEngine.advanceStep("RIGHT");
+      snapshot = gameEngine.getSnapshot();
+      expect(snapshot.player?.score).toBe(7);
+      expect(snapshot.lastStep).toBe("RIGHT");
+    });
+  });
+
+  describe("lifecycle and timers", () => {
+    it("should cancel timers and change state to IDLE on stopGame", async () => {
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(new Player("Player"));
+
+      await gameEngine.startGame("Player");
+      expect(fakeTimer.pendingTimersCount).toBe(1);
+
+      gameEngine.stopGame();
+
+      expect(fakeTimer.pendingTimersCount).toBe(0);
+      const snapshot = gameEngine.getSnapshot();
+      expect(snapshot.status).toBe("IDLE");
+    });
+
+    it("should cancel timers, reset active user, and change state to GAME_OVER on endGame", async () => {
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(new Player("Player"));
+
+      await gameEngine.startGame("Player");
+      expect(fakeTimer.pendingTimersCount).toBe(1);
+
+      gameEngine.endGame();
+
+      expect(fakeTimer.pendingTimersCount).toBe(0);
+      expect(playerRepositoryMock.resetActiveUser).toHaveBeenCalled();
+      const snapshot = gameEngine.getSnapshot();
+      expect(snapshot.status).toBe("GAME_OVER");
+    });
+  });
+
+  describe("subscribe", () => {
+    it("should notify listeners immediately on subscription and on state changes", async () => {
+      const listener = vi.fn();
+      const unsubscribe = gameEngine.subscribe(listener);
+
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(listener.mock.calls[0][0].status).toBe("IDLE");
+
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(new Player("Player"));
+
+      // startGame calls enterRedLight which calls notify
+      await gameEngine.startGame("Player");
+
+      // Check that notify was called
+      expect(listener.mock.calls[1][0].status).toBe("IN_PROGRESS");
+      expect(listener.mock.calls[1][0].lightColor).toBe("RED");
+
+      unsubscribe();
+      gameEngine.advanceStep("LEFT");
+      // Advance step usually notifies, but we unsubscribed, so we shouldn't get more than the ones already fired
+      // startGame emits 1 time due to enterRedLight
+      // Total calls = 2
+      expect(listener).toHaveBeenCalledTimes(2);
+    });
+  });
+});

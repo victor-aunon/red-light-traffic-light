@@ -1,0 +1,17 @@
+import { LocalStoragePlayerRepository } from "./infrastructure/storage/local-storage-player.repository";
+import { RandomGeneratorProvider } from "./infrastructure/random/random-generator.provider";
+import { BrowserTimerService } from "./infrastructure/timing/timer.service";
+import { GameEngine } from "./application/game-engine";
+import { env } from "./config/env";
+
+export const gameEngineInstance = new GameEngine(
+  new LocalStoragePlayerRepository(),
+  new RandomGeneratorProvider(),
+  new BrowserTimerService(),
+  {
+    redLightDurationMs: env.RED_LIGHT_DURATION_MS,
+    initialGreenLightDurationMs: env.INITIAL_GREEN_LIGHT_DURATION_MS,
+    minGreenLightDurationMs: env.MIN_GREEN_LIGHT_DURATION_MS,
+    scorePenaltyPerPointMs: env.SCORE_PENALTY_PER_POINT_MS,
+  },
+);

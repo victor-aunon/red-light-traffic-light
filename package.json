@@ -10,6 +10,7 @@
     "prepare": "vp config"
   },
   "dependencies": {
+    "@lit/context": "^1.1.6",
     "lit": "^3.3.3"
   },
   "devDependencies": {
