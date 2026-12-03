@@ -5,7 +5,7 @@ export class LocalStoragePlayerRepository implements PlayerRepository {
   private readonly STORAGE_KEY = "traffic-light-game-players";
 
   private normalizeUsername(username: string): string {
-    return username.trim().toLowerCase();
+    return username.trim();
   }
 
   async findByUsername(username: string): Promise<Player | null> {

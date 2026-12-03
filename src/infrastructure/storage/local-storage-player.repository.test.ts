@@ -66,13 +66,21 @@ describe("LocalStoragePlayerRepository", () => {
       expect(player).toBeNull();
     });
 
-    it("should return the player when found (case-insensitive and trimmed)", async () => {
+    it("should return null if case does not match", async () => {
       store["traffic-light-game-players"] = JSON.stringify([
-        { username: "  alIce ", _score: 20, _highScore: 40 },
+        { username: "Alice", score: 10, highScore: 10 },
       ]);
-      const player = await repository.findByUsername(" ALICE  ");
+      const player = await repository.findByUsername("alice");
+      expect(player).toBeNull();
+    });
+
+    it("should return the player when found (case-sensitive but trimmed)", async () => {
+      store["traffic-light-game-players"] = JSON.stringify([
+        { username: "  Alice ", _score: 20, _highScore: 40 },
+      ]);
+      const player = await repository.findByUsername(" Alice  ");
       expect(player).toBeInstanceOf(Player);
-      expect(player?.username).toBe("  alIce ");
+      expect(player?.username).toBe("  Alice ");
     });
   });
 
@@ -93,11 +101,11 @@ describe("LocalStoragePlayerRepository", () => {
       expect(fetchedPlayers[0].highScore).toBe(20);
     });
 
-    it("should update an existing player in storage (case-insensitive)", async () => {
+    it("should update an existing player in storage (whitespace trimmed)", async () => {
       const player1 = new Player("Alice", 10, 20);
       await repository.save(player1);
 
-      const player2 = new Player("aLiCe", 30, 40);
+      const player2 = new Player(" Alice ", 30, 40);
       await repository.save(player2);
 
       const storedData = JSON.parse(store["traffic-light-game-players"]);
@@ -108,7 +116,23 @@ describe("LocalStoragePlayerRepository", () => {
       expect(fetched?.highScore).toBe(40);
     });
 
-    it("should append a new player if the username is different", async () => {
+    it("should append a new player if the case is different", async () => {
+      const player1 = new Player("Alice", 10, 20);
+      await repository.save(player1);
+
+      const player2 = new Player("alice", 30, 40);
+      await repository.save(player2);
+
+      const storedData = JSON.parse(store["traffic-light-game-players"]);
+      expect(storedData).toHaveLength(2);
+
+      const fetched1 = await repository.findByUsername("Alice");
+      const fetched2 = await repository.findByUsername("alice");
+      expect(fetched1?.score).toBe(10);
+      expect(fetched2?.score).toBe(30);
+    });
+
+    it("should append a new player if the username is completely different", async () => {
       const player1 = new Player("Alice", 10, 20);
       await repository.save(player1);
 
