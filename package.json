@@ -7,7 +7,9 @@
     "dev": "vp dev",
     "build": "tsc && vp build",
     "preview": "vp preview",
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "check": "vp check",
+    "check:fix": "vp check --fix"
   },
   "dependencies": {
     "@lit/context": "^1.1.6",
