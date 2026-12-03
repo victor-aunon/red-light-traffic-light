@@ -9,6 +9,8 @@
     "preview": "vp preview",
     "prepare": "vp config",
     "check": "vp check",
+    "test": "vp test",
+    "test:e2e": "playwright test",
     "check:fix": "vp check --fix"
   },
   "dependencies": {
@@ -16,6 +18,8 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "typescript": "~7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
