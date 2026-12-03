@@ -207,22 +207,35 @@ export class GameView extends LitElement {
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 3rem;
+        gap: 4rem;
       }
 
       .paw-button {
         border: none;
         background-color: transparent;
-        border-radius: 100%;
+        border-radius: 50%;
         cursor: pointer;
         position: relative;
         display: inline-block;
         width: 80px;
         height: 80px;
-        transition: scale 0.2s ease;
+        transition:
+          scale 0.15s ease,
+          background-color 0.15s ease;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        user-select: none;
+        outline: none;
+
+        &:focus,
+        &:focus-visible {
+          outline: none;
+        }
 
         &:active {
           scale: 0.9;
+          background-color: color-mix(in srgb, var(--text) 15%, transparent);
         }
       }
 
