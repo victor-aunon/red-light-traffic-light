@@ -487,7 +487,7 @@ export class GameView extends LitElement {
         justify-content: center;
         align-items: center;
         margin-top: auto;
-        margin-bottom: clamp(0.75rem, 3.5dvh, 2.5rem);
+        margin-bottom: clamp(2rem, 7dvh, 4.5rem);
         gap: clamp(4rem, 10vw, 7rem);
         flex-shrink: 0;
       }
