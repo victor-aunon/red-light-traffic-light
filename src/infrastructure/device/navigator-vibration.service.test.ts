@@ -22,14 +22,14 @@ describe("NavigatorVibrationService", () => {
       });
     });
 
-    it("should trigger a short vibration for step", () => {
+    it("should trigger a 100ms vibration for step", () => {
       service.vibrateStep();
-      expect(mockVibrate).toHaveBeenCalledWith(40);
+      expect(mockVibrate).toHaveBeenCalledWith(100);
     });
 
     it("should trigger a pattern vibration for penalty", () => {
       service.vibratePenalty();
-      expect(mockVibrate).toHaveBeenCalledWith([80, 40, 400]);
+      expect(mockVibrate).toHaveBeenCalledWith([150, 100, 500]);
     });
   });
 

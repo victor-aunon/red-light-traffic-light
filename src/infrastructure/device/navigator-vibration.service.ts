@@ -3,13 +3,15 @@ import type { VibrationServicePort } from "../../application/ports/vibration-ser
 export class NavigatorVibrationService implements VibrationServicePort {
   vibrateStep(): void {
     if ("vibrate" in navigator) {
-      navigator.vibrate(40);
+      // 100ms guarantees sufficient electrical pulse to overcome mechanical motor inertia
+      navigator.vibrate(100);
     }
   }
 
   vibratePenalty(): void {
     if ("vibrate" in navigator) {
-      navigator.vibrate([80, 40, 400]);
+      // Distinct buzz-pause-long buzz pattern for penalty
+      navigator.vibrate([150, 100, 500]);
     }
   }
 }
