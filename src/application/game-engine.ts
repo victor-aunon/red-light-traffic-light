@@ -5,6 +5,7 @@ import { calculateGreenLightDuration } from "../domain/services/traffic-light-ti
 import type { PlayerRepository } from "../domain/ports/player-repository.port";
 import type { RandomGeneratorPort } from "./ports/random-generator.port";
 import type { TimerServicePort } from "./ports/timer-service.port";
+import type { AudioServicePort } from "./ports/audio-service.port";
 import type { GameConfigPort } from "./ports/game-config.port";
 import type { TrafficLightColor, FootStep } from "../domain/models";
 
@@ -23,12 +24,14 @@ export class GameEngine {
   private _lastStep: FootStep | null = null;
   private _player: Player | null = null;
   private _cancelCurrentTimer: (() => void) | null = null;
+  private _cancelSpeedTimer: (() => void) | null = null;
   private _listeners: Set<(state: GameSnapshot) => void> = new Set();
 
   constructor(
     private readonly playerRepository: PlayerRepository,
     private readonly randomGenerator: RandomGeneratorPort,
     private readonly timerService: TimerServicePort,
+    private readonly audioService: AudioServicePort,
     private readonly config: GameConfigPort,
   ) {}
 
@@ -80,12 +83,12 @@ export class GameEngine {
     this.validateGameInProgress();
     const player = this.getPlayer();
 
-    const { scoreDelta, isReset } = evaluateStep(this._lightColor, this._lastStep, step);
-    if (isReset) {
+    const result = evaluateStep(this._lightColor, this._lastStep, step);
+    if (result.isReset) {
       player.resetScore();
       this._lastStep = null;
     } else {
-      player.updateScore(scoreDelta);
+      player.updateScore(result.scoreDelta);
       this._lastStep = step;
     }
 
@@ -95,7 +98,9 @@ export class GameEngine {
 
   public enterRedLight(): void {
     this.validateGameInProgress();
+    if (this._cancelSpeedTimer) this._cancelSpeedTimer();
 
+    this.audioService.pause();
     this._lightColor = "RED";
     this.notify();
 
@@ -110,7 +115,7 @@ export class GameEngine {
     this._lightColor = "GREEN";
     this.notify();
 
-    const greenLightDuration = calculateGreenLightDuration(
+    const greenLightDurationMs = calculateGreenLightDuration(
       this.getPlayer().score,
       this.randomGenerator.generateRandomNumber,
       {
@@ -119,13 +124,28 @@ export class GameEngine {
         scorePenaltyPerPointMs: this.config.scorePenaltyPerPointMs,
       },
     );
-    this._cancelCurrentTimer = this.timerService.startTimer(greenLightDuration, () => {
+
+    this.audioService.setPlaybackRate(1.0);
+    void this.audioService.play();
+
+    const rushTimeVarianceMs = this.randomGenerator.generateRandomNumber(-500, 500);
+    const rushTimeMs = Math.max(
+      0,
+      greenLightDurationMs - this.config.rushTimeMs + rushTimeVarianceMs,
+    );
+    this._cancelSpeedTimer = this.timerService.startTimer(rushTimeMs, () => {
+      this.audioService.setPlaybackRate(1.5);
+    });
+
+    this._cancelCurrentTimer = this.timerService.startTimer(greenLightDurationMs, () => {
       this.enterRedLight();
     });
   }
 
   public stopGame(): void {
     if (this._cancelCurrentTimer) this._cancelCurrentTimer();
+    if (this._cancelSpeedTimer) this._cancelSpeedTimer();
+    this.audioService.stop();
     this._status = "IDLE";
     this.notify();
   }
@@ -158,6 +178,10 @@ export class GameEngine {
       .slice()
       .sort((a, b) => b.highScore - a.highScore)
       .slice(0, limit);
+  }
+
+  public async grantAudioPermission(): Promise<void> {
+    await this.audioService.grantPermission();
   }
 
   private notify(): void {

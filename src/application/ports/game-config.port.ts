@@ -3,4 +3,5 @@ export interface GameConfigPort {
   readonly initialGreenLightDurationMs: number;
   readonly minGreenLightDurationMs: number;
   readonly scorePenaltyPerPointMs: number;
+  readonly rushTimeMs: number;
 }

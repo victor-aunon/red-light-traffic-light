@@ -5,19 +5,21 @@ import type { PlayerRepository } from "../domain/ports/player-repository.port";
 import type { RandomGeneratorPort } from "./ports/random-generator.port";
 import type { GameConfigPort } from "./ports/game-config.port";
 import { FakeTimerService } from "../../test/fakes/fake-timer.service";
+import { FakeAudioService } from "../../test/fakes/fake-audio.service";
 
 describe("GameEngine", () => {
   let gameEngine: GameEngine;
   let playerRepositoryMock: PlayerRepository;
   let randomGeneratorMock: RandomGeneratorPort;
   let fakeTimer: FakeTimerService;
+  let fakeAudio: FakeAudioService;
   let configMock: GameConfigPort;
 
   beforeEach(() => {
     playerRepositoryMock = {
       findByUsername: vi.fn(),
       save: vi.fn(),
-      getAll: vi.fn(),
+      getAll: vi.fn().mockResolvedValue([]),
       setActiveUser: vi.fn(),
       resetActiveUser: vi.fn(),
       getActiveUser: vi.fn(),
@@ -28,15 +30,23 @@ describe("GameEngine", () => {
     };
 
     fakeTimer = new FakeTimerService();
+    fakeAudio = new FakeAudioService();
 
     configMock = {
       redLightDurationMs: 3000,
       initialGreenLightDurationMs: 10000,
       minGreenLightDurationMs: 2000,
       scorePenaltyPerPointMs: 100,
-    };
+      rushTimeMs: 2000,
+    } as any;
 
-    gameEngine = new GameEngine(playerRepositoryMock, randomGeneratorMock, fakeTimer, configMock);
+    gameEngine = new GameEngine(
+      playerRepositoryMock,
+      randomGeneratorMock,
+      fakeTimer,
+      fakeAudio,
+      configMock,
+    );
   });
 
   afterEach(() => {
@@ -58,8 +68,9 @@ describe("GameEngine", () => {
       expect(snapshot.player?.username).toBe("NewPlayer");
       expect(snapshot.lightColor).toBe("RED");
 
-      // Should have started the red light timer
+      // Should have started the red light timer and paused audio
       expect(fakeTimer.pendingTimersCount).toBe(1);
+      expect(fakeAudio.isPlaying).toBe(false);
     });
 
     it("should start the game with an existing player", async () => {
@@ -132,6 +143,7 @@ describe("GameEngine", () => {
       expect(snapshot.player?.username).toBe("ReturningPlayer");
       expect(snapshot.lightColor).toBe("RED");
       expect(fakeTimer.pendingTimersCount).toBe(1);
+      expect(fakeAudio.isPlaying).toBe(false);
     });
   });
 
@@ -177,8 +189,34 @@ describe("GameEngine", () => {
     });
   });
 
+  describe("audio and timer logic (GREEN/RED states)", () => {
+    it("should play audio and increase playback rate when entering green light", async () => {
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(new Player("Player"));
+      await gameEngine.startGame("Player");
+
+      expect(fakeAudio.isPlaying).toBe(false); // Initially RED
+
+      // Enter Green Light
+      fakeTimer.triggerNextTimer();
+
+      expect(fakeAudio.isPlaying).toBe(true);
+      expect(fakeAudio.currentRate).toBe(1.0);
+
+      // Trigger the speed up timer (rush time)
+      fakeTimer.triggerNextTimer();
+
+      expect(fakeAudio.currentRate).toBe(1.5);
+
+      // Trigger end of green light -> RED
+      fakeTimer.triggerNextTimer();
+
+      expect(fakeAudio.isPlaying).toBe(false);
+      expect(gameEngine.getSnapshot().lightColor).toBe("RED");
+    });
+  });
+
   describe("lifecycle and timers", () => {
-    it("should cancel timers and change state to IDLE on stopGame", async () => {
+    it("should cancel timers, stop audio and change state to IDLE on stopGame", async () => {
       vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(new Player("Player"));
 
       await gameEngine.startGame("Player");
@@ -187,8 +225,29 @@ describe("GameEngine", () => {
       gameEngine.stopGame();
 
       expect(fakeTimer.pendingTimersCount).toBe(0);
+      expect(fakeAudio.isPlaying).toBe(false);
+      expect(fakeAudio.currentRate).toBe(1.0); // verify stop was called
       const snapshot = gameEngine.getSnapshot();
       expect(snapshot.status).toBe("IDLE");
+    });
+  });
+
+  describe("getTopRanking", () => {
+    it("should return the top players sorted by high score", async () => {
+      const players = [new Player("P1", 0, 10), new Player("P2", 0, 50), new Player("P3", 0, 30)];
+      vi.mocked(playerRepositoryMock.getAll).mockResolvedValue(players);
+
+      const top = await gameEngine.getTopRanking(2);
+      expect(top).toHaveLength(2);
+      expect(top[0].username).toBe("P2");
+      expect(top[1].username).toBe("P3");
+    });
+  });
+
+  describe("grantAudioPermission", () => {
+    it("should delegate to audioService", async () => {
+      await gameEngine.grantAudioPermission();
+      expect(fakeAudio.isGranted).toBe(true);
     });
   });
 

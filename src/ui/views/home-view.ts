@@ -34,6 +34,9 @@ export class HomeView extends LitElement {
     }
 
     try {
+      // Grant audio permission
+      await this.gameEngine?.grantAudioPermission();
+      // Start the game
       await this.gameEngine?.startGame(this.userName);
       // Navigate to the game view or update the UI accordingly
       navigateTo("/game");
