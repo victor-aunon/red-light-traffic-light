@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" role="img" aria-label="Red Light, Green Light App Icon">
+  <defs>
+    <!-- Filtros de resplandor (bloom / glow) -->
+    <filter id="pwa-bloom-red" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" result="blur1" />
+      <feGaussianBlur stdDeviation="28" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="pwa-bloom-green" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" result="blur1" />
+      <feGaussianBlur stdDeviation="28" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Gradientes de fondo del icono -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e0b4b" />
+      <stop offset="50%" stop-color="#11022d" />
+      <stop offset="100%" stop-color="#080117" />
+    </linearGradient>
+
+    <radialGradient id="ambient-glow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#5b21b6" stop-opacity="0.35" />
+      <stop offset="70%" stop-color="#2e1065" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#11022d" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Gradiente de la carcasa del semáforo -->
+    <linearGradient id="housing-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2d303a" />
+      <stop offset="20%" stop-color="#1c1d24" />
+      <stop offset="80%" stop-color="#14151a" />
+      <stop offset="100%" stop-color="#0d0e12" />
+    </linearGradient>
+
+    <linearGradient id="housing-border" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4a4f5f" />
+      <stop offset="100%" stop-color="#21232b" />
+    </linearGradient>
+
+    <linearGradient id="visor-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3c404d" />
+      <stop offset="60%" stop-color="#1e2027" />
+      <stop offset="100%" stop-color="#101116" />
+    </linearGradient>
+
+    <!-- Gradientes de las bombillas -->
+    <radialGradient id="red-light-grad" cx="42%" cy="40%" r="58%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="15%" stop-color="#ffb3b3" />
+      <stop offset="45%" stop-color="#ff3b30" />
+      <stop offset="80%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#991b1b" />
+    </radialGradient>
+
+    <radialGradient id="green-light-grad" cx="42%" cy="40%" r="58%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="15%" stop-color="#bbf7d0" />
+      <stop offset="45%" stop-color="#22c55e" />
+      <stop offset="80%" stop-color="#16a34a" />
+      <stop offset="100%" stop-color="#166534" />
+    </radialGradient>
+  </defs>
+
+  <!-- Fondo base del icono (superellipse redondeada para iconografía de app) -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg-grad)" />
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#ambient-glow)" />
+  <rect x="2" y="2" width="508" height="508" rx="110" fill="none" stroke="#5b21b6" stroke-width="3" opacity="0.4" />
+
+  <!-- Huellas decorativas en marcas de agua (fondo) -->
+  <g opacity="0.12" fill="#e2e8f0">
+    <!-- Pata izquierda -->
+    <g transform="translate(68, 230) scale(0.9) rotate(-22)">
+      <path d="M 50 56 C 46 52 41 50 36 50 C 29 50 23 55 22 63 C 21 70 23 75 26 79 C 29 83 33 84 37 84 C 41 84 43 81 45 80.5 C 46.5 79.5 47.5 85 50 85 C 52.5 85 53.5 79.5 55 80.5 C 57 81 59 84 63 84 C 67 84 71 83 74 79 C 77 75 79 70 78 63 C 77 55 71 50 64 50 C 59 50 54 52 50 56 Z" />
+      <ellipse cx="20" cy="38" rx="7" ry="10" transform="rotate(-28 20 38)" />
+      <ellipse cx="39.5" cy="26" rx="7.5" ry="11.5" transform="rotate(-8 39.5 26)" />
+      <ellipse cx="60.5" cy="26" rx="7.5" ry="11.5" transform="rotate(8 60.5 26)" />
+      <ellipse cx="80" cy="38" rx="7" ry="10" transform="rotate(28 80 38)" />
+    </g>
+    <!-- Pata derecha -->
+    <g transform="translate(352, 230) scale(0.9) rotate(22)">
+      <path d="M 50 56 C 46 52 41 50 36 50 C 29 50 23 55 22 63 C 21 70 23 75 26 79 C 29 83 33 84 37 84 C 41 84 43 81 45 80.5 C 46.5 79.5 47.5 85 50 85 C 52.5 85 53.5 79.5 55 80.5 C 57 81 59 84 63 84 C 67 84 71 83 74 79 C 77 75 79 70 78 63 C 77 55 71 50 64 50 C 59 50 54 52 50 56 Z" />
+      <ellipse cx="20" cy="38" rx="7" ry="10" transform="rotate(-28 20 38)" />
+      <ellipse cx="39.5" cy="26" rx="7.5" ry="11.5" transform="rotate(-8 39.5 26)" />
+      <ellipse cx="60.5" cy="26" rx="7.5" ry="11.5" transform="rotate(8 60.5 26)" />
+      <ellipse cx="80" cy="38" rx="7" ry="10" transform="rotate(28 80 38)" />
+    </g>
+  </g>
+
+  <!-- Semáforo central (App Icon Hero) -->
+  <g id="traffic-light-hero">
+    <!-- Sombra proyectada del semáforo -->
+    <rect x="166" y="86" width="180" height="340" rx="48" fill="#000000" opacity="0.6" filter="url(#pwa-bloom-red)" />
+
+    <!-- Aletas laterales de contraste (placas traseras) -->
+    <path d="M 171 130 C 145 130 135 145 135 170 L 135 342 C 135 367 145 382 171 382 Z" fill="#181920" stroke="#0b0c10" stroke-width="2.5" />
+    <path d="M 341 130 C 367 130 377 145 377 170 L 377 342 C 377 367 367 382 341 382 Z" fill="#181920" stroke="#0b0c10" stroke-width="2.5" />
+    <!-- Borde amarillo reflectante en las aletas -->
+    <path d="M 166 136 C 146 136 141 150 141 170 L 141 342 C 141 362 146 376 166 376" fill="none" stroke="#facc15" stroke-width="3" opacity="0.85" />
+    <path d="M 346 136 C 366 136 371 150 371 170 L 371 342 C 371 362 366 376 346 376" fill="none" stroke="#facc15" stroke-width="3" opacity="0.85" />
+
+    <!-- Carcasa principal -->
+    <rect x="171" y="91" width="170" height="330" rx="44" fill="url(#housing-grad)" stroke="url(#housing-border)" stroke-width="4" />
+    <rect x="178" y="98" width="156" height="316" rx="38" fill="none" stroke="#0d0e12" stroke-width="3" opacity="0.7" />
+
+    <!-- ==================== LUZ ROJA SUPERIOR ==================== -->
+    <g id="hero-red-light">
+      <!-- Bisel exterior -->
+      <circle cx="256" cy="178" r="58" fill="#131418" stroke="#2a2c35" stroke-width="3.5" />
+      <!-- Halo de resplandor activo -->
+      <circle cx="256" cy="178" r="74" fill="#ff3b30" opacity="0.35" filter="url(#pwa-bloom-red)" />
+      <!-- Bombilla brillante -->
+      <circle cx="256" cy="178" r="50" fill="url(#red-light-grad)" filter="url(#pwa-bloom-red)" />
+      <!-- Textura de óptica -->
+      <circle cx="256" cy="178" r="38" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.25" />
+      <circle cx="256" cy="178" r="24" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.3" />
+      <!-- Reflejo de cristal -->
+      <path d="M 220 148 A 42 42 0 0 1 292 148 A 48 40 0 0 0 220 148 Z" fill="#ffffff" opacity="0.35" />
+    </g>
+
+    <!-- ==================== LUZ VERDE INFERIOR ==================== -->
+    <g id="hero-green-light">
+      <!-- Bisel exterior -->
+      <circle cx="256" cy="334" r="58" fill="#131418" stroke="#2a2c35" stroke-width="3.5" />
+      <!-- Halo de resplandor activo -->
+      <circle cx="256" cy="334" r="74" fill="#22c55e" opacity="0.35" filter="url(#pwa-bloom-green)" />
+      <!-- Bombilla brillante -->
+      <circle cx="256" cy="334" r="50" fill="url(#green-light-grad)" filter="url(#pwa-bloom-green)" />
+      <!-- Textura de óptica -->
+      <circle cx="256" cy="334" r="38" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.25" />
+      <circle cx="256" cy="334" r="24" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.3" />
+      <!-- Reflejo de cristal -->
+      <path d="M 220 304 A 42 42 0 0 1 292 304 A 48 40 0 0 0 220 304 Z" fill="#ffffff" opacity="0.35" />
+    </g>
+  </g>
+</svg>
