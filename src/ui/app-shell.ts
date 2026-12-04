@@ -6,6 +6,7 @@ import { gameEngineInstance } from "../bootstrap";
 import type { GameEngine } from "../application/game-engine";
 import "./views/game-view";
 import "./views/home-view";
+import "./views/ranking-view";
 
 @customElement("app-shell")
 export class AppShell extends LitElement {
@@ -14,10 +15,16 @@ export class AppShell extends LitElement {
   public gameEngine: GameEngine = gameEngineInstance;
 
   @state()
-  private currentView: "home" | "game" = window.location.pathname === "/game" ? "game" : "home";
+  private currentView: "home" | "game" | "ranking" = this._resolveView(window.location.pathname);
+
+  private _resolveView(pathname: string): "home" | "game" | "ranking" {
+    if (pathname === "/game") return "game";
+    if (pathname === "/ranking") return "ranking";
+    return "home";
+  }
 
   private _onLocationChange = () => {
-    this.currentView = window.location.pathname === "/game" ? "game" : "home";
+    this.currentView = this._resolveView(window.location.pathname);
   };
 
   connectedCallback() {
@@ -31,10 +38,15 @@ export class AppShell extends LitElement {
   }
 
   render() {
-    const isGameView = this.currentView === "game";
     return html`
       <main>
-        ${isGameView ? html`<app-game-view></app-game-view>` : html`<app-home-view></app-home-view>`}
+        ${
+          this.currentView === "game"
+            ? html`<app-game-view></app-game-view>`
+            : this.currentView === "ranking"
+              ? html`<app-ranking-view></app-ranking-view>`
+              : html`<app-home-view></app-home-view>`
+        }
       </main>
     `;
   }
@@ -43,7 +55,7 @@ export class AppShell extends LitElement {
     :host {
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
+      min-height: 100dvh;
       width: 100%;
       box-sizing: border-box;
       color: var(--text);
@@ -54,7 +66,7 @@ export class AppShell extends LitElement {
       flex-direction: column;
       flex: 1;
       height: 100%;
-      min-width: 90vw;
+      width: 100%;
       max-width: 1600px;
       padding-inline: 1rem;
       margin-inline: auto;

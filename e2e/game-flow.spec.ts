@@ -30,6 +30,13 @@ test.describe("Full game flow (Red Light, Green Light)", () => {
     await expect(exitButton).toBeVisible();
     await expect(exitButton.locator("svg")).toBeVisible();
 
+    // Instructions banner
+    const instructions = page.locator(".instructions-banner");
+    await expect(instructions).toBeVisible();
+    await expect(instructions).toContainText(
+      /Alternate tapping both steps while the traffic light is\s+GREEN/i,
+    );
+
     // Initial traffic light in red state
     const trafficLightSvg = page.locator("app-traffic-light svg");
     await expect(trafficLightSvg).toBeVisible();
@@ -55,11 +62,22 @@ test.describe("Full game flow (Red Light, Green Light)", () => {
     // Step 1: Left paw (+1 point)
     await leftPawButton.click();
     await expect(scoreElement).toHaveText("1");
+    await expect(instructions).toBeVisible();
 
     // Step 2: Right paw (+1 point)
     await rightPawButton.click();
     await expect(scoreElement).toHaveText("2");
     await expect(highScoreElement).toHaveText("2");
+    await expect(instructions).toBeVisible();
+
+    // Step 3: Left paw (+1 point -> score = 3, which exceeds threshold and hides instructions)
+    await leftPawButton.click();
+    await expect(scoreElement).toHaveText("3");
+    await expect(highScoreElement).toHaveText("3");
+
+    // Verify the instructions banner disappears
+    await expect(instructions).toHaveClass(/is-hidden/);
+    await expect(instructions).not.toBeVisible();
 
     // 6. Exit the game using the header icon
     await exitButton.click();

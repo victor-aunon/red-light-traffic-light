@@ -190,20 +190,6 @@ describe("GameEngine", () => {
       const snapshot = gameEngine.getSnapshot();
       expect(snapshot.status).toBe("IDLE");
     });
-
-    it("should cancel timers, reset active user, and change state to GAME_OVER on endGame", async () => {
-      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(new Player("Player"));
-
-      await gameEngine.startGame("Player");
-      expect(fakeTimer.pendingTimersCount).toBe(1);
-
-      gameEngine.endGame();
-
-      expect(fakeTimer.pendingTimersCount).toBe(0);
-      expect(playerRepositoryMock.resetActiveUser).toHaveBeenCalled();
-      const snapshot = gameEngine.getSnapshot();
-      expect(snapshot.status).toBe("GAME_OVER");
-    });
   });
 
   describe("subscribe", () => {
@@ -229,6 +215,63 @@ describe("GameEngine", () => {
       // startGame emits 1 time due to enterRedLight
       // Total calls = 2
       expect(listener).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("getTopRanking", () => {
+    it("should return players sorted by highScore descending and limited by default to 10", async () => {
+      const players = [
+        new Player("P1", 5, 10),
+        new Player("P2", 0, 50),
+        new Player("P3", 2, 30),
+        new Player("P4", 0, 5),
+        new Player("P5", 0, 25),
+        new Player("P6", 0, 15),
+        new Player("P7", 0, 45),
+        new Player("P8", 0, 55),
+        new Player("P9", 0, 2),
+        new Player("P10", 0, 60),
+        new Player("P11", 0, 1),
+        new Player("P12", 0, 70),
+      ];
+
+      vi.mocked(playerRepositoryMock.getAll).mockResolvedValue(players);
+
+      const topRanking = await gameEngine.getTopRanking();
+
+      expect(playerRepositoryMock.getAll).toHaveBeenCalled();
+      expect(topRanking).toHaveLength(10);
+      expect(topRanking.map((p) => p.username)).toEqual([
+        "P12", // 70
+        "P10", // 60
+        "P8", // 55
+        "P2", // 50
+        "P7", // 45
+        "P3", // 30
+        "P5", // 25
+        "P6", // 15
+        "P1", // 10
+        "P4", // 5
+      ]);
+    });
+
+    it("should respect custom limit if provided", async () => {
+      const players = [new Player("P1", 0, 10), new Player("P2", 0, 50), new Player("P3", 0, 30)];
+
+      vi.mocked(playerRepositoryMock.getAll).mockResolvedValue(players);
+
+      const top3 = await gameEngine.getTopRanking(2);
+
+      expect(top3).toHaveLength(2);
+      expect(top3.map((p) => p.username)).toEqual(["P2", "P3"]);
+    });
+
+    it("should return empty array if no players exist", async () => {
+      vi.mocked(playerRepositoryMock.getAll).mockResolvedValue([]);
+
+      const result = await gameEngine.getTopRanking();
+
+      expect(result).toEqual([]);
     });
   });
 });

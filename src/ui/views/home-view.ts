@@ -82,6 +82,12 @@ export class HomeView extends LitElement {
         box-sizing: border-box;
       }
 
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       .home-content {
         display: flex;
         flex-direction: column;
@@ -109,10 +115,11 @@ export class HomeView extends LitElement {
         margin: 3rem auto;
         box-sizing: border-box;
         padding: 1rem;
+        font-size: 1rem;
       }
 
       input {
-        padding: 0.25rem 0.5rem;
+        padding: 0.5rem 0.5rem;
         border-radius: 0.25rem;
         border: none;
         background-color: var(--text);

@@ -24,6 +24,11 @@ export const typographyStyles = css`
     margin: 0;
   }
 
+  p,
+  ::slotted(p) {
+    margin: 0;
+  }
+
   @media (max-width: 1024px) {
     :host {
       font-size: 16px;

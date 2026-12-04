@@ -8,7 +8,7 @@ import type { TimerServicePort } from "./ports/timer-service.port";
 import type { GameConfigPort } from "./ports/game-config.port";
 import type { TrafficLightColor, FootStep } from "../domain/models";
 
-export type GameStatus = "IDLE" | "IN_PROGRESS" | "GAME_OVER";
+export type GameStatus = "IDLE" | "IN_PROGRESS";
 
 export interface GameSnapshot {
   readonly status: GameStatus;
@@ -124,15 +124,6 @@ export class GameEngine {
     });
   }
 
-  public endGame(): void {
-    this.validateGameInProgress();
-
-    if (this._cancelCurrentTimer) this._cancelCurrentTimer();
-    this._status = "GAME_OVER";
-    void this.playerRepository.resetActiveUser();
-    this.notify();
-  }
-
   public stopGame(): void {
     if (this._cancelCurrentTimer) this._cancelCurrentTimer();
     this._status = "IDLE";
@@ -159,6 +150,14 @@ export class GameEngine {
     this._lightColor = "RED";
     this.enterRedLight();
     return true;
+  }
+
+  public async getTopRanking(limit: number = 10): Promise<Player[]> {
+    const allPlayers = await this.playerRepository.getAll();
+    return allPlayers
+      .slice()
+      .sort((a, b) => b.highScore - a.highScore)
+      .slice(0, limit);
   }
 
   private notify(): void {
