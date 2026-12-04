@@ -1,21 +1,15 @@
-<p align="center">
-  ![Red Light, Green Light Logo](./public/favicon.svg)
-</p>
+![Red Light, Green Light Logo](./public/favicon.svg)
 
 <h1 align="center">Red Light, Green Light 🔴🟢</h1>
 
-<p align="center">
-  <strong>Progressive Web App (PWA) de alto rendimiento basada en el juego tradicional "Pollito Inglés" / "Statues".</strong><br>
-  Diseñada con <strong>Clean / Hexagonal Architecture</strong>, <strong>Lit</strong> y <strong>TypeScript Estricto</strong> para el reto de selección técnica de <strong>BBVA Engineering</strong>.
-</p>
+<strong>Progressive Web App (PWA) de alto rendimiento basada en el juego tradicional "Pollito Inglés" / "Statues".</strong><br>
+Diseñada con <strong>Clean / Hexagonal Architecture</strong>, <strong>Lit</strong> y <strong>TypeScript Estricto</strong>.
 
-<p align="center">
-  [![Live Demo on Netlify](https://img.shields.io/badge/Demo-statues--game.netlify.app-00c7b7?style=for-the-badge&logo=netlify&logoColor=white)](https://statues-game.netlify.app)
-  ![73 Tests Passing](https://img.shields.io/badge/Tests-73%20passed-brightgreen?style=for-the-badge&logo=vitest&logoColor=white)
-  ![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict%20v5-blue?style=for-the-badge&logo=typescript&logoColor=white)
-  ![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Ready-blueviolet?style=for-the-badge&logo=pwa&logoColor=white)
-  ![WCAG AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success?style=for-the-badge&logo=w3c&logoColor=white)
-</p>
+[![Live Demo on Netlify](https://img.shields.io/badge/Demo-statues--game.netlify.app-00c7b7?style=for-the-badge&logo=netlify&logoColor=white)](https://statues-game.netlify.app)
+![73 Tests Passing](https://img.shields.io/badge/Tests-73%20passed-brightgreen?style=for-the-badge&logo=vitest&logoColor=white)
+![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict%20v5-blue?style=for-the-badge&logo=typescript&logoColor=white)
+![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Ready-blueviolet?style=for-the-badge&logo=pwa&logoColor=white)
+![WCAG AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success?style=for-the-badge&logo=w3c&logoColor=white)
 
 ---
 
