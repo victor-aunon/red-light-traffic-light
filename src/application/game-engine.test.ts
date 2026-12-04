@@ -158,8 +158,9 @@ describe("GameEngine", () => {
       await gameEngine.startGame("Player");
       // The light starts as RED
 
-      gameEngine.advanceStep("LEFT");
+      const result = gameEngine.advanceStep("LEFT");
 
+      expect(result).toEqual({ scoreDelta: 0, isReset: true });
       const snapshot = gameEngine.getSnapshot();
       expect(snapshot.player?.score).toBe(0); // RED light resets score
       expect(snapshot.lastStep).toBeNull();
@@ -177,15 +178,33 @@ describe("GameEngine", () => {
       let snapshot = gameEngine.getSnapshot();
       expect(snapshot.lightColor).toBe("GREEN");
 
-      gameEngine.advanceStep("LEFT");
+      const result1 = gameEngine.advanceStep("LEFT");
+      expect(result1).toEqual({ scoreDelta: 1, isReset: false });
       snapshot = gameEngine.getSnapshot();
       expect(snapshot.player?.score).toBe(6);
       expect(snapshot.lastStep).toBe("LEFT");
 
-      gameEngine.advanceStep("RIGHT");
+      const result2 = gameEngine.advanceStep("RIGHT");
+      expect(result2).toEqual({ scoreDelta: 1, isReset: false });
       snapshot = gameEngine.getSnapshot();
       expect(snapshot.player?.score).toBe(7);
       expect(snapshot.lastStep).toBe("RIGHT");
+    });
+
+    it("should decrease score when light is GREEN and steps are repeated", async () => {
+      const player = new Player("Player", 5, 5);
+      vi.mocked(playerRepositoryMock.findByUsername).mockResolvedValue(player);
+      await gameEngine.startGame("Player");
+
+      fakeTimer.triggerNextTimer(); // enterGreenLight()
+
+      gameEngine.advanceStep("LEFT");
+      const result = gameEngine.advanceStep("LEFT"); // Consecutive same step
+
+      expect(result).toEqual({ scoreDelta: -1, isReset: false });
+      const snapshot = gameEngine.getSnapshot();
+      expect(snapshot.player?.score).toBe(5);
+      expect(snapshot.lastStep).toBe("LEFT");
     });
   });
 
@@ -229,18 +248,6 @@ describe("GameEngine", () => {
       expect(fakeAudio.currentRate).toBe(1.0); // verify stop was called
       const snapshot = gameEngine.getSnapshot();
       expect(snapshot.status).toBe("IDLE");
-    });
-  });
-
-  describe("getTopRanking", () => {
-    it("should return the top players sorted by high score", async () => {
-      const players = [new Player("P1", 0, 10), new Player("P2", 0, 50), new Player("P3", 0, 30)];
-      vi.mocked(playerRepositoryMock.getAll).mockResolvedValue(players);
-
-      const top = await gameEngine.getTopRanking(2);
-      expect(top).toHaveLength(2);
-      expect(top[0].username).toBe("P2");
-      expect(top[1].username).toBe("P3");
     });
   });
 

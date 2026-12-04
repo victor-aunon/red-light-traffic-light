@@ -29,8 +29,8 @@ export class GameController implements ReactiveController {
   }
 
   // Called on the host component's update cycle
-  step(step: FootStep): void {
-    this.gameEngine.advanceStep(step);
+  step(step: FootStep) {
+    return this.gameEngine.advanceStep(step);
   }
 
   // Called to stop the game

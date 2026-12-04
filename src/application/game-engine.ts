@@ -7,7 +7,7 @@ import type { RandomGeneratorPort } from "./ports/random-generator.port";
 import type { TimerServicePort } from "./ports/timer-service.port";
 import type { AudioServicePort } from "./ports/audio-service.port";
 import type { GameConfigPort } from "./ports/game-config.port";
-import type { TrafficLightColor, FootStep } from "../domain/models";
+import type { TrafficLightColor, FootStep, ScoreRuleResult } from "../domain/models";
 
 export type GameStatus = "IDLE" | "IN_PROGRESS";
 
@@ -79,7 +79,7 @@ export class GameEngine {
     this.enterRedLight();
   }
 
-  public advanceStep(step: FootStep): void {
+  public advanceStep(step: FootStep): ScoreRuleResult {
     this.validateGameInProgress();
     const player = this.getPlayer();
 
@@ -94,6 +94,8 @@ export class GameEngine {
 
     void this.playerRepository.save(player);
     this.notify();
+
+    return result;
   }
 
   public enterRedLight(): void {

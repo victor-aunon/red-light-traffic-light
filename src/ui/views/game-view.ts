@@ -8,6 +8,13 @@ import { typographyStyles } from "../styles/typography.styles";
 import "../components/traffic-light.component";
 import type { GameEngine } from "../../application/game-engine";
 
+interface FloatingScore {
+  id: number;
+  text: string;
+  type: "plus" | "minus";
+  side: "LEFT" | "RIGHT";
+}
+
 @customElement("app-game-view")
 export class GameView extends LitElement {
   private controller!: GameController;
@@ -21,8 +28,13 @@ export class GameView extends LitElement {
   @property({ attribute: false, type: Boolean })
   private isReady = false;
 
+  //
   @state()
-  private hideInstructions = false;
+  private floatingScores: FloatingScore[] = [];
+  private _nextId = 0;
+
+  @state()
+  private isShaking = false;
 
   // Check if the player exists when the component is connected to the DOM
   connectedCallback() {
@@ -30,15 +42,10 @@ export class GameView extends LitElement {
     void this._checkPlayerExistsOrRestore();
   }
 
-  willUpdate() {
-    const score = this.controller.state.player?.score || 0;
-    const highScore = this.controller.state.player?.highScore || 0;
-
-    if ((highScore > 2 || score > 2) && !this.hideInstructions) {
-      this.hideInstructions = true;
-      return;
-    }
-    if (highScore < 3) this.hideInstructions = false;
+  private get isInstructionsHidden(): boolean {
+    const player = this.controller.state.player;
+    if (!player) return false;
+    return player.highScore > 2 || player.score > 2;
   }
 
   private async _checkPlayerExistsOrRestore() {
@@ -58,7 +65,6 @@ export class GameView extends LitElement {
       return;
     }
 
-    this.hideInstructions = true;
     this.isReady = true;
   }
 
@@ -73,7 +79,31 @@ export class GameView extends LitElement {
   }
 
   private _handleStep(step: "LEFT" | "RIGHT") {
-    this.controller.step(step);
+    const outcome = this.controller.step(step);
+    if (!outcome) return;
+    if (outcome.isReset) {
+      this.isShaking = false;
+      requestAnimationFrame(() => {
+        this.isShaking = true;
+      });
+      return;
+    }
+    if (this.controller.state.player?.score === 0 && outcome.scoreDelta < 0) return;
+
+    const text: FloatingScore["text"] = outcome.scoreDelta < 0 ? "-1" : "+1";
+    const type: FloatingScore["type"] = outcome.scoreDelta < 0 ? "minus" : "plus";
+
+    const newFeedback: FloatingScore = {
+      id: this._nextId++,
+      text,
+      type,
+      side: step,
+    };
+    this.floatingScores = [...this.floatingScores, newFeedback];
+  }
+
+  private _removeFloatingScore(id: number) {
+    this.floatingScores = this.floatingScores.filter((f) => f.id !== id);
   }
 
   render() {
@@ -137,7 +167,7 @@ export class GameView extends LitElement {
         </header>
         <div class="instructions-container">
           <div
-            class="instructions-banner ${this.hideInstructions ? "is-hidden" : ""}"
+            class="instructions-banner ${this.isInstructionsHidden ? "is-hidden" : ""}"
             role="status"
             aria-label="Game instructions"
           >
@@ -150,17 +180,41 @@ export class GameView extends LitElement {
         </div>
         <section class="stats-traffic-light">
           <p class="high-score">High score: <strong>${player.highScore}</strong></p>
-          <app-traffic-light .color=${lightColor}></app-traffic-light>
+          <app-traffic-light
+            .color=${lightColor}
+            class=${this.isShaking ? "shake" : ""}
+            @animationend=${() => (this.isShaking = false)}
+          ></app-traffic-light>
           <p class="score">Score: <strong>${player.score}</strong></p>
         </section>
         <section class="controls">
           <button class="paw-button left-paw" @click=${() => this._handleStep("LEFT")}>
-            <span class="paw-mask" src="/cat-paw.svg" alt="Left paw" />
+            <span class="paw-mask" src="/cat-paw.svg" alt="Left paw"></span>
             <span class="paw-label">Left</span>
+            ${this.floatingScores
+              .filter((s) => s.side === "LEFT")
+              .map(
+                (s) =>
+                  html`<span
+                    class="floating-score ${s.type}"
+                    @animationend=${() => this._removeFloatingScore(s.id)}
+                    >${s.text}</span
+                  >`,
+              )}
           </button>
           <button class="paw-button right-paw" @click=${() => this._handleStep("RIGHT")}>
-            <span class="paw-mask" src="/cat-paw.svg" alt="Right paw" />
+            <span class="paw-mask" src="/cat-paw.svg" alt="Right paw"></span>
             <span class="paw-label">Right</span>
+            ${this.floatingScores
+              .filter((s) => s.side === "RIGHT")
+              .map(
+                (s) =>
+                  html`<span
+                    class="floating-score ${s.type}"
+                    @animationend=${() => this._removeFloatingScore(s.id)}
+                    >${s.text}</span
+                  >`,
+              )}
           </button>
         </section>
       </section>
@@ -324,6 +378,10 @@ export class GameView extends LitElement {
         }
       }
 
+      app-traffic-light.shake {
+        animation: trafficLightShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
+
       .controls {
         display: flex;
         justify-content: center;
@@ -383,10 +441,79 @@ export class GameView extends LitElement {
 
       .left-paw {
         transform: rotate(-15deg);
+
+        .floating-score {
+          rotate: 15deg;
+        }
       }
 
       .right-paw {
         transform: rotate(15deg);
+
+        .floating-score {
+          rotate: -15deg;
+        }
+      }
+
+      .floating-score {
+        position: absolute;
+        top: -10%;
+        left: 50%;
+        translate: -50%, 0;
+        font-family: var(--mono);
+        font-size: 1.5rem;
+        pointer-events: none;
+        user-select: none;
+        z-index: 10;
+        white-space: nowrap;
+        animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+        &.plus {
+          color: #22c55e;
+          text-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
+        }
+
+        &.minus {
+          color: #f97316;
+          text-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
+        }
+      }
+
+      @keyframes fadeUp {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 10px) scale(0.7);
+        }
+        20% {
+          opacity: 1;
+          transform: translate(-50%, -15px) scale(1.2);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -75px) scale(0.9);
+        }
+      }
+
+      @keyframes trafficLightShake {
+        0%,
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        15% {
+          transform: translate(-8px, -2px) rotate(-3deg);
+        }
+        30% {
+          transform: translate(7px, 2px) rotate(3deg);
+        }
+        45% {
+          transform: translate(-5px, -1px) rotate(-2deg);
+        }
+        60% {
+          transform: translate(4px, 1px) rotate(1deg);
+        }
+        75% {
+          transform: translate(-2px, 0) rotate(-0.5deg);
+        }
       }
     `,
   ];
