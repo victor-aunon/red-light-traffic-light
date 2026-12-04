@@ -382,11 +382,16 @@ export class GameView extends LitElement {
         animation: trafficLightShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
       }
 
+      .score,
+      .high-score {
+        font-size: 1.25rem;
+      }
+
       .controls {
         display: flex;
         justify-content: center;
         align-items: center;
-        margin-block: auto 20dvh;
+        margin-block: auto 15dvh;
         gap: 4rem;
       }
 
@@ -397,8 +402,8 @@ export class GameView extends LitElement {
         cursor: pointer;
         position: relative;
         display: inline-block;
-        width: 80px;
-        height: 80px;
+        width: 100px;
+        height: 100px;
         transition:
           scale 0.15s ease,
           background-color 0.15s ease;
@@ -416,6 +421,30 @@ export class GameView extends LitElement {
         &:active {
           scale: 0.9;
           background-color: color-mix(in srgb, var(--text) 15%, transparent);
+        }
+      }
+
+      @media (min-width: 768px) {
+        .score,
+        .high-score {
+          font-size: 2rem;
+        }
+        .controls {
+          gap: 6rem;
+        }
+        .paw-button {
+          width: 150px;
+          height: 150px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .controls {
+          gap: 10rem;
+        }
+        .paw-button {
+          width: 200px;
+          height: 200px;
         }
       }
 

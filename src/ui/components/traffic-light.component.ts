@@ -10,12 +10,26 @@ export class TrafficLightComponent extends LitElement {
   static styles = css`
     :host {
       display: inline-block;
-      width: 120px;
-      height: 180px;
+      width: 180px;
+      height: 270px;
     }
     svg {
       width: 100%;
       height: 100%;
+    }
+
+    @media (min-width: 768px) {
+      :host {
+        width: 240px;
+        height: 360px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      :host {
+        width: 360px;
+        height: 440px;
+      }
     }
   `;
 
