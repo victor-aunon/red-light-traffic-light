@@ -1,5 +1,3 @@
-![Red Light, Green Light Logo](./public/favicon.svg)
-
 <h1 align="center">Red Light, Green Light 🔴🟢</h1>
 
 <strong>Progressive Web App (PWA) de alto rendimiento basada en el juego tradicional "Pollito Inglés" / "Statues".</strong><br>
