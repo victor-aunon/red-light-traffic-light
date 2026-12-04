@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
@@ -17,7 +18,7 @@ export default defineConfig({
       use: {
         ...devices["Desktop Chrome"],
         launchOptions: {
-          args: ["--single-process", "--no-sandbox"],
+          args: ["--single-process", "--no-sandbox", "--disable-audio-output"],
         },
       },
     },

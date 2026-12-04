@@ -148,6 +148,10 @@ Se han implementado controles rigurosos de accesibilidad:
    - **Pulso de confirmación**: Vibración táctil breve de 100 ms con cada paso válido para reforzar la inmersión.
    - **Patrón de advertencia por penalización**: Secuencia háptica rítmica `[150ms, 100ms pausa, 500ms]` al cometer una penalización (repetir paso o pisar con semáforo en rojo).
    - **Degradación elegante**: Comprobación segura (`"vibrate" in navigator`) para no interrumpir el flujo en navegadores de escritorio o dispositivos sin motor de vibración.
+   - **Configuración requerida en Android**: Si el teléfono no vibra al pisar, comprueba que la respuesta táctil esté habilitada en el sistema operativo:
+     > **Ajustes $\rightarrow$ Sonido y vibración $\rightarrow$ Vibración y respuesta háptica** (activar **«Respuesta táctil / Vibración al tocar»**).  
+     > _Nota:_ Android puede desconectar automáticamente la vibración si el dispositivo tiene activado el modo _Ahorro de batería_.
+   - **Compatibilidad**: Soportado en Android (Chromium). En iOS Safari no está disponible por restricciones del motor WebKit de Apple.
 
 ---
 

@@ -7,9 +7,16 @@
   --heading: system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   --text: #2e1065;
-  --text-h: #5b21b6;
+  --text-nav: #f8fafc;
+  --text-input: #2e1065;
+  --text-primary: #e2e8f0;
   --bg: #e2e8f0;
-  --bg-h: #f8fafc;
+  --bg-nav: #5b21b6;
+  --bg-input: #f8fafc;
+  --bg-primary: #2e1065;
+  --bg-primary-active: #5b21b6;
+  --bg-secondary-active: #f8fafc;
+  --paw: #f472b6;
   --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
   font: 18px/145% var(--sans);
@@ -21,9 +28,12 @@
     background-color: #11022d;
     color: #e2e8f0;
     --text: #e2e8f0;
-    --text-h: #f8fafc;
-    --bg-h: #5b21b6;
-    --bg: #1a1748;
+    --text-primary: #1a1748;
+    --bg: #11022d;
+    --bg-primary: var(--bg-input);
+    --bg-primary-active: #e2e8f0;
+    --bg-secondary-active: #5b21b6;
+    --paw: #fbcfe8;
     --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
   }
 }
@@ -38,11 +48,14 @@ button,
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
   margin: 0;
   padding: 0;
-  max-width: 100%;
-  min-height: 100dvh;
+  width: 100%;
+  height: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

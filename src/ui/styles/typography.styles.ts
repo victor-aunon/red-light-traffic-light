@@ -7,7 +7,6 @@ export const typographyStyles = css`
   ::slotted(h2) {
     font-family: var(--heading);
     font-weight: 500;
-    color: var(--text-h);
   }
 
   h1,

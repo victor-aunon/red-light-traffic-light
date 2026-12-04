@@ -127,9 +127,14 @@ export class HomeView extends LitElement {
         padding: 0.5rem 0.5rem;
         border-radius: 0.25rem;
         border: none;
-        background-color: var(--text);
-        color: var(--bg);
+        background-color: var(--bg-input);
+        color: var(--text-input);
         width: 100%;
+        outline: 1px solid var(--text-input);
+
+        &:focus {
+          outline-width: 2px;
+        }
       }
 
       .btn-ranking {

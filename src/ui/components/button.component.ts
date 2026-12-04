@@ -56,8 +56,8 @@ export class ButtonComponent extends LitElement {
       font-family: inherit;
       font-size: 1rem;
       border: none;
-      padding: 0.25rem 1rem;
-      border-radius: 0.25rem;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
       transition:
         background-color,
         scale 0.2s ease;
@@ -68,20 +68,20 @@ export class ButtonComponent extends LitElement {
     }
 
     :host([variant="primary"]) button {
-      background-color: var(--text-h);
-      color: var(--bg);
+      color: var(--text-primary);
+      background-color: var(--bg-primary);
     }
     :host([variant="primary"]) button:hover {
-      background-color: var(--text);
+      background-color: var(--bg-primary-active);
     }
 
     :host([variant="secondary"]) button {
-      background-color: var(--bg);
       color: var(--text);
+      background-color: var(--bg);
       border: 1px solid var(--text);
     }
     :host([variant="secondary"]) button:hover {
-      background-color: var(--bg-h);
+      background-color: var(--bg-secondary-active);
     }
   `;
 }

@@ -297,7 +297,11 @@ export class GameView extends LitElement {
         display: flex;
         flex-direction: column;
         width: 100%;
+        height: 100%;
+        max-height: 100dvh;
         flex: 1;
+        min-height: 0;
+        overflow: hidden;
         box-sizing: border-box;
         color: var(--text);
       }
@@ -313,17 +317,23 @@ export class GameView extends LitElement {
         flex-direction: column;
         flex: 1;
         width: 100%;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
         border-inline: 1px solid var(--text);
+        overflow: hidden;
       }
 
       header {
         width: 100%;
-        background-color: var(--bg-h);
-        padding: 0.5rem;
+        background-color: var(--bg-nav);
+        color: var(--text-nav);
+        padding: clamp(0.35rem, 1dvh, 0.6rem) 1rem;
         box-sizing: border-box;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-shrink: 0;
       }
 
       .navigation {
@@ -336,7 +346,7 @@ export class GameView extends LitElement {
         background: transparent;
         border: 1px solid transparent;
         cursor: pointer;
-        color: var(--text);
+        color: var(--text-nav);
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -351,7 +361,7 @@ export class GameView extends LitElement {
       .nav-button:hover,
       .exit-button:hover {
         color: var(--text-h);
-        background-color: color-mix(in srgb, var(--text) 10%, transparent);
+        background-color: color-mix(in srgb, var(--text-nav) 10%, transparent);
       }
 
       .nav-button:active,
@@ -370,17 +380,18 @@ export class GameView extends LitElement {
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 3.5rem;
-        margin: 0.5rem auto 0;
+        min-height: clamp(2rem, 5dvh, 3.25rem);
+        margin: clamp(0.2rem, 0.5dvh, 0.5rem) auto 0;
         width: 100%;
+        flex-shrink: 0;
       }
 
       .instructions-banner {
-        padding: 0.5rem 1rem;
+        padding: clamp(0.25rem, 0.8dvh, 0.45rem) 0.85rem;
         background-color: color-mix(in srgb, var(--text) 6%, transparent);
         border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
         border-radius: 0.375rem;
-        max-width: 80%;
+        max-width: 90%;
         text-align: center;
         text-wrap: balance;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
@@ -399,13 +410,13 @@ export class GameView extends LitElement {
 
       .instructions-text {
         margin: 0;
-        font-size: 0.85rem;
+        font-size: clamp(0.8rem, 1.8vmin, 0.85rem);
         line-height: 140%;
         color: var(--text);
 
         code {
           font-family: var(--mono);
-          font-size: 1rem;
+          font-size: 1em;
           font-weight: bold;
         }
       }
@@ -425,20 +436,28 @@ export class GameView extends LitElement {
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        gap: 0.5rem;
-        padding: 1rem;
+        gap: clamp(0.2rem, 0.8dvh, 0.5rem);
+        padding: clamp(0.2rem, 1dvh, 0.5rem);
         position: relative;
+        flex: 1;
+        min-height: 0;
       }
 
       app-traffic-light {
         position: relative;
+        height: clamp(120px, 24dvh, 260px);
+        width: auto;
+        aspect-ratio: 2 / 3;
+        max-height: 100%;
+        flex-shrink: 1;
 
-        &:before {
+        &::before {
           content: "";
           position: absolute;
-          width: 180px;
-          height: 180px;
-          top: 50%;
+          width: 130%;
+          height: auto;
+          aspect-ratio: 1 / 1;
+          top: 45%;
           left: 50%;
           transform: translate(-50%, -50%);
           background: radial-gradient(
@@ -459,15 +478,18 @@ export class GameView extends LitElement {
 
       .score,
       .high-score {
-        font-size: 1.25rem;
+        font-size: clamp(1rem, 2.2dvh, 1.75rem);
+        margin: 0;
       }
 
       .controls {
         display: flex;
         justify-content: center;
         align-items: center;
-        margin-block: auto 15dvh;
-        gap: 4rem;
+        margin-top: auto;
+        margin-bottom: clamp(0.75rem, 3.5dvh, 2.5rem);
+        gap: clamp(4rem, 10vw, 7rem);
+        flex-shrink: 0;
       }
 
       .paw-button {
@@ -477,8 +499,9 @@ export class GameView extends LitElement {
         cursor: pointer;
         position: relative;
         display: inline-block;
-        width: 100px;
-        height: 100px;
+        width: clamp(70px, 12dvh, 130px);
+        height: clamp(70px, 12dvh, 130px);
+        aspect-ratio: 1 / 1;
         transition:
           scale 0.15s ease,
           background-color 0.15s ease;
@@ -494,27 +517,33 @@ export class GameView extends LitElement {
         }
       }
 
-      @media (min-width: 768px) {
+      @media (min-width: 768px) and (min-height: 750px) {
+        app-traffic-light {
+          height: clamp(200px, 32dvh, 360px);
+        }
+        .paw-button {
+          width: clamp(110px, 15dvh, 180px);
+          height: clamp(110px, 15dvh, 180px);
+        }
         .score,
         .high-score {
           font-size: 2rem;
         }
         .controls {
-          gap: 6rem;
-        }
-        .paw-button {
-          width: 150px;
-          height: 150px;
+          gap: 8rem;
         }
       }
 
-      @media (min-width: 1024px) {
-        .controls {
-          gap: 10rem;
+      @media (min-width: 1024px) and (min-height: 850px) {
+        app-traffic-light {
+          height: clamp(260px, 35dvh, 420px);
         }
         .paw-button {
-          width: 200px;
-          height: 200px;
+          width: clamp(140px, 18dvh, 210px);
+          height: clamp(140px, 18dvh, 210px);
+        }
+        .controls {
+          gap: 10rem;
         }
       }
 
@@ -524,7 +553,7 @@ export class GameView extends LitElement {
         -webkit-mask-image: url("/cat-paw.svg") no-repeat center / contain;
         mask: url("/cat-paw.svg") no-repeat center / contain;
         pointer-events: none;
-        background-color: #fbcfe8;
+        background-color: var(--paw);
       }
 
       .paw-label {
@@ -535,7 +564,9 @@ export class GameView extends LitElement {
         text-align: center;
         user-select: none;
         pointer-events: none;
-        color: var(--bg);
+        font-weight: bold;
+        font-size: 1rem;
+        color: var(--text-primary);
       }
 
       .left-paw {

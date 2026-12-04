@@ -55,10 +55,12 @@ export class AppShell extends LitElement {
     :host {
       display: flex;
       flex-direction: column;
-      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
       width: 100%;
       box-sizing: border-box;
       color: var(--text);
+      overflow: hidden;
     }
 
     main {
@@ -66,11 +68,13 @@ export class AppShell extends LitElement {
       flex-direction: column;
       flex: 1;
       height: 100%;
+      min-height: 0;
       width: 100%;
       max-width: 1600px;
       padding-inline: 1rem;
       margin-inline: auto;
       box-sizing: border-box;
+      overflow: hidden;
     }
 
     p {
