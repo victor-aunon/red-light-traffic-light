@@ -6,6 +6,7 @@ import type { PlayerRepository } from "../domain/ports/player-repository.port";
 import type { RandomGeneratorPort } from "./ports/random-generator.port";
 import type { TimerServicePort } from "./ports/timer-service.port";
 import type { AudioServicePort } from "./ports/audio-service.port";
+import type { VibrationServicePort } from "./ports/vibration-service.port";
 import type { GameConfigPort } from "./ports/game-config.port";
 import type { TrafficLightColor, FootStep, ScoreRuleResult } from "../domain/models";
 
@@ -32,6 +33,7 @@ export class GameEngine {
     private readonly randomGenerator: RandomGeneratorPort,
     private readonly timerService: TimerServicePort,
     private readonly audioService: AudioServicePort,
+    private readonly vibrationService: VibrationServicePort,
     private readonly config: GameConfigPort,
   ) {}
 
@@ -85,9 +87,11 @@ export class GameEngine {
 
     const result = evaluateStep(this._lightColor, this._lastStep, step);
     if (result.isReset) {
+      this.vibrationService.vibratePenalty();
       player.resetScore();
       this._lastStep = null;
     } else {
+      this.vibrationService.vibrateStep();
       player.updateScore(result.scoreDelta);
       this._lastStep = step;
     }

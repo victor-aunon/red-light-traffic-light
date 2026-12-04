@@ -26,6 +26,7 @@ export class GameController implements ReactiveController {
   // Called when the host component is disconnected from the DOM
   hostDisconnected(): void {
     if (this.unsubscribe) this.unsubscribe();
+    this.gameEngine.stopGame();
   }
 
   // Called on the host component's update cycle

@@ -6,6 +6,7 @@ import type { RandomGeneratorPort } from "./ports/random-generator.port";
 import type { GameConfigPort } from "./ports/game-config.port";
 import { FakeTimerService } from "../../test/fakes/fake-timer.service";
 import { FakeAudioService } from "../../test/fakes/fake-audio.service";
+import { FakeVibrationService } from "../../test/fakes/fake-vibration.service";
 
 describe("GameEngine", () => {
   let gameEngine: GameEngine;
@@ -13,6 +14,7 @@ describe("GameEngine", () => {
   let randomGeneratorMock: RandomGeneratorPort;
   let fakeTimer: FakeTimerService;
   let fakeAudio: FakeAudioService;
+  let fakeVibration: FakeVibrationService;
   let configMock: GameConfigPort;
 
   beforeEach(() => {
@@ -31,6 +33,7 @@ describe("GameEngine", () => {
 
     fakeTimer = new FakeTimerService();
     fakeAudio = new FakeAudioService();
+    fakeVibration = new FakeVibrationService();
 
     configMock = {
       redLightDurationMs: 3000,
@@ -45,6 +48,7 @@ describe("GameEngine", () => {
       randomGeneratorMock,
       fakeTimer,
       fakeAudio,
+      fakeVibration,
       configMock,
     );
   });
@@ -161,6 +165,8 @@ describe("GameEngine", () => {
       const result = gameEngine.advanceStep("LEFT");
 
       expect(result).toEqual({ scoreDelta: 0, isReset: true });
+      expect(fakeVibration.penaltyVibrationsCount).toBe(1);
+      expect(fakeVibration.stepVibrationsCount).toBe(0);
       const snapshot = gameEngine.getSnapshot();
       expect(snapshot.player?.score).toBe(0); // RED light resets score
       expect(snapshot.lastStep).toBeNull();
@@ -180,12 +186,15 @@ describe("GameEngine", () => {
 
       const result1 = gameEngine.advanceStep("LEFT");
       expect(result1).toEqual({ scoreDelta: 1, isReset: false });
+      expect(fakeVibration.stepVibrationsCount).toBe(1);
       snapshot = gameEngine.getSnapshot();
       expect(snapshot.player?.score).toBe(6);
       expect(snapshot.lastStep).toBe("LEFT");
 
       const result2 = gameEngine.advanceStep("RIGHT");
       expect(result2).toEqual({ scoreDelta: 1, isReset: false });
+      expect(fakeVibration.stepVibrationsCount).toBe(2);
+      expect(fakeVibration.penaltyVibrationsCount).toBe(0);
       snapshot = gameEngine.getSnapshot();
       expect(snapshot.player?.score).toBe(7);
       expect(snapshot.lastStep).toBe("RIGHT");
@@ -202,6 +211,8 @@ describe("GameEngine", () => {
       const result = gameEngine.advanceStep("LEFT"); // Consecutive same step
 
       expect(result).toEqual({ scoreDelta: -1, isReset: false });
+      expect(fakeVibration.stepVibrationsCount).toBe(2);
+      expect(fakeVibration.penaltyVibrationsCount).toBe(0);
       const snapshot = gameEngine.getSnapshot();
       expect(snapshot.player?.score).toBe(5);
       expect(snapshot.lastStep).toBe("LEFT");
