@@ -28,19 +28,71 @@ export class GameView extends LitElement {
   @property({ attribute: false, type: Boolean })
   private isReady = false;
 
-  //
+  // Track floating score when a step is completed
   @state()
   private floatingScores: FloatingScore[] = [];
   private _nextId = 0;
 
+  // Track if the user made a step on red light to shake the traffic-light
   @state()
   private isShaking = false;
+
+  // Track currently pressed paw via keyboard for visual feedback
+  @state()
+  private pressedPaw: "LEFT" | "RIGHT" | null = null;
 
   // Check if the player exists when the component is connected to the DOM
   connectedCallback() {
     super.connectedCallback();
     void this._checkPlayerExistsOrRestore();
+    window.addEventListener("keydown", this._handleKeyDown);
+    window.addEventListener("keyup", this._handleKeyUp);
+    window.addEventListener("blur", this._handleBlur);
   }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    window.removeEventListener("keydown", this._handleKeyDown);
+    window.removeEventListener("keyup", this._handleKeyUp);
+    window.removeEventListener("blur", this._handleBlur);
+    this.controller?.stopGame();
+  }
+
+  private _handleKeyDown = (event: KeyboardEvent) => {
+    if (!this.isReady || !this.controller?.state?.player) return;
+
+    const target = event.target as HTMLElement | null;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+
+    if (event.repeat) return;
+
+    const key = event.key;
+    if (key === "ArrowLeft" || key === "a" || key === "A") {
+      event.preventDefault();
+      this.pressedPaw = "LEFT";
+      this._handleStep("LEFT");
+    } else if (key === "ArrowRight" || key === "d" || key === "D") {
+      event.preventDefault();
+      this.pressedPaw = "RIGHT";
+      this._handleStep("RIGHT");
+    }
+  };
+
+  private _handleKeyUp = (event: KeyboardEvent) => {
+    const key = event.key;
+    if ((key === "ArrowLeft" || key === "a" || key === "A") && this.pressedPaw === "LEFT") {
+      this.pressedPaw = null;
+    } else if (
+      (key === "ArrowRight" || key === "d" || key === "D") &&
+      this.pressedPaw === "RIGHT"
+    ) {
+      this.pressedPaw = null;
+    }
+  };
+
+  private _handleBlur = () => {
+    this.pressedPaw = null;
+  };
 
   private get isInstructionsHidden(): boolean {
     const player = this.controller.state.player;
@@ -176,6 +228,10 @@ export class GameView extends LitElement {
               <span class="highlight-green">GREEN</span>. Stop if it is
               <span class="highlight-red">RED</span>!
             </p>
+            <p class="instructions-text">
+              Additionally, you can also move forward using the <code>A</code> and
+              <code>D</code> keys or the arrow keys ◀️ ▶️.
+            </p>
           </div>
         </div>
         <section class="stats-traffic-light">
@@ -185,10 +241,18 @@ export class GameView extends LitElement {
             class=${this.isShaking ? "shake" : ""}
             @animationend=${() => (this.isShaking = false)}
           ></app-traffic-light>
+          <div class="sr-only" role="status" aria-live="assertive">
+            ${lightColor === "GREEN" ? "Light traffic is GREEN, Walk now!" : "Light traffic is RED, Stop!"}
+          </div>
           <p class="score">Score: <strong>${player.score}</strong></p>
         </section>
         <section class="controls">
-          <button class="paw-button left-paw" @click=${() => this._handleStep("LEFT")}>
+          <button
+            class="paw-button left-paw ${this.pressedPaw === "LEFT" ? "is-pressed" : ""}"
+            @click=${() => this._handleStep("LEFT")}
+            title="Left step (Key A or ←)"
+            aria-keyshortcuts="ArrowLeft A a"
+          >
             <span class="paw-mask" src="/cat-paw.svg" alt="Left paw"></span>
             <span class="paw-label">Left</span>
             ${this.floatingScores
@@ -202,7 +266,12 @@ export class GameView extends LitElement {
                   >`,
               )}
           </button>
-          <button class="paw-button right-paw" @click=${() => this._handleStep("RIGHT")}>
+          <button
+            class="paw-button right-paw ${this.pressedPaw === "RIGHT" ? "is-pressed" : ""}"
+            @click=${() => this._handleStep("RIGHT")}
+            title="Right step (Key D or →)"
+            aria-keyshortcuts="ArrowRight D d"
+          >
             <span class="paw-mask" src="/cat-paw.svg" alt="Right paw"></span>
             <span class="paw-label">Right</span>
             ${this.floatingScores
@@ -333,6 +402,12 @@ export class GameView extends LitElement {
         font-size: 0.85rem;
         line-height: 140%;
         color: var(--text);
+
+        code {
+          font-family: var(--mono);
+          font-size: 1rem;
+          font-weight: bold;
+        }
       }
 
       .highlight-green {
@@ -411,14 +486,9 @@ export class GameView extends LitElement {
         -webkit-tap-highlight-color: transparent;
         -webkit-touch-callout: none;
         user-select: none;
-        outline: none;
 
-        &:focus,
-        &:focus-visible {
-          outline: none;
-        }
-
-        &:active {
+        &:active,
+        &.is-pressed {
           scale: 0.9;
           background-color: color-mix(in srgb, var(--text) 15%, transparent);
         }
@@ -542,6 +612,20 @@ export class GameView extends LitElement {
         }
         75% {
           transform: translate(-2px, 0) rotate(-0.5deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        app-traffic-light.shake {
+          animation: none;
+          filter: brightness(1.5);
+        }
+
+        .floating-score {
+          animation: none;
+          opacity: 1;
+          transform: translate(-50%, -20px);
+          transition: opacity 0.5s ease;
         }
       }
     `,

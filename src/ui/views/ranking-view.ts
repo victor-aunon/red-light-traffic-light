@@ -1,4 +1,4 @@
-import { LitElement, html, css } from "lit";
+import { LitElement, html, css, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { consume } from "@lit/context";
 import { gameEngineContext } from "../context/game-context";
@@ -36,14 +36,14 @@ export class RankingView extends LitElement {
     this.isLoading = false;
   }
 
-  private _getMedal(index: number): string {
+  private _getMedal(index: number): TemplateResult | string {
     switch (index) {
       case 0:
-        return "🥇";
+        return html`<span role="img" aria-label="First position">🥇</span>`;
       case 1:
-        return "🥈";
+        return html`<span role="img" aria-label="Second position">🥈</span>`;
       case 2:
-        return "🥉";
+        return html`<span role="img" aria-label="Third position">🥉</span>`;
       default:
         return `#${index + 1}`;
     }
@@ -67,9 +67,9 @@ export class RankingView extends LitElement {
                     <table>
                       <thead>
                         <tr>
-                          <th class="col-pos">Pos.</th>
-                          <th class="col-user">Player</th>
-                          <th class="col-score">Score</th>
+                          <th class="col-pos" scope="col">Pos.</th>
+                          <th class="col-user" scope="col">Player</th>
+                          <th class="col-score" scope="col">Score</th>
                         </tr>
                       </thead>
                       <tbody>

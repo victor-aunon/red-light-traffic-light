@@ -55,6 +55,8 @@ export class HomeView extends LitElement {
             type="text"
             id="username"
             .value=${this.userName}
+            ?aria-invalid=${Boolean(this.errorMessage)}
+            aria-describedby=${this.errorMessage ? "username-error" : nothing}
             @input=${(e: Event) => this._onInputChange(e)}
             placeholder="Enter a username"
           />
@@ -67,7 +69,7 @@ export class HomeView extends LitElement {
           >
             🏆 View Ranking
           </app-button>
-          ${this.errorMessage ? html`<div class="error">${this.errorMessage}</div>` : nothing}
+          ${this.errorMessage ? html`<div id="username-error" role="alert" class="error">${this.errorMessage}</div>` : nothing}
         </form>
       </section>
     `;
